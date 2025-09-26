@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Flappy Bird Simplified</title>
+<style>
+  body, html {
+    margin: 0; height: 100vh; overflow: hidden;
+  }
+  .container {
+    position: relative;
+    width: 100vw; height: 100vh;
+    background: url('images/background.png') repeat-x 0 0;
+    background-size: cover;
+  }
+  .bird {
+    position: absolute;
+    top: 35vh;
+    left: 20vw;
+    width: 5vw;
+    transition: transform 0.1s linear;
+  }
+  .pipe-pair {
+    position: absolute;
+    width: 8vw;
+  }
+  .pipe-up, .pipe-down {
+    position: absolute;
+    width: 8vw;
+  }
+  .pipe-up {
+    top: 0;
+  }
+  .pipe-down {
+    /* will be positioned dynamically */
+  }
+</style>
+</head>
+<body>
+  <div class="container" tabindex="0">
+    <img src="images/redbird-midflap.png" class="bird" />
+    <!-- Pipes will be inserted here dynamically -->
+  </div>
+
+<script>
+const container = document.querySelector('.container');
+const bird = document.querySelector('.bird');
+
+const GAP_SIZE = 25;       // vertical gap between pipes (vh)
+const PIPE_SPEED = 1.5;    // speed pipes move left (vh per frame)
+const PIPE_WIDTH = 8;      // width of pipes (vw)
+
+let pipes = [];
+let pipeElements = [];
+let isGameRunning = false;
+
+let gravity = 0.4;
+let velocity = 0;
+let position = 35;  // bird vertical position in vh
+
+// Create initial pipes
+function createPipes(count) {
+  for (let i = 0; i < count; i++) {
+    let pipe = {
+      x: 100 + i * 40,  // space pipes 40vw apart horizontally
+      gapStartY: Math.random() * (60 - GAP_SIZE) + 10
+    };
+    pipes.push(pipe);
+
+    // Create DOM elements for pipe pair
+    const pipePair = document.createElement('div');
+    pipePair.classList.add('pipe-pair');
+    pipePair.style.width = PIPE_WIDTH + 'vw';
+
+    const pipeUp = document.createElement('img');
+    pipeUp.src = 'images/pipe-green.png';
+    pipeUp.classList.add('pipe-up');
+    pipeUp.style.width = PIPE_WIDTH + 'vw';
+
+    const pipeDown = document.createElement('img');
+    pipeDown.src = 'images/pipe-green.png';
+    pipeDown.classList.add('pipe-down');
+    pipeDown.style.width = PIPE_WIDTH + 'vw';
+
+    pipePair.appendChild(pipeUp);
+    pipePair.appendChild(pipeDown);
+    container.appendChild(pipePair);
+    pipeElements.push(pipePair);
+  }
+}
+
+// Update pipe positions & reset when offscreen
+function updatePipes() {
+  pipes.forEach(pipe => {
+    pipe.x -= PIPE_SPEED;
+    if (pipe.x < -PIPE_WIDTH) {
+      pipe.x = 100;  // reset to right side
+      pipe.gapStartY = Math.random() * (60 - GAP_SIZE) + 10;
+    }
+  });
+}
+
+// Render pipes visually in the DOM
+function renderPipes() {
+  pipes.forEach((pipe, i) => {
+    const pipeEl = pipeElements[i];
+    pipeEl.style.left = pipe.x + 'vw';
+
+    const topPipe = pipeEl.querySelector('.pipe-up');
+    topPipe.style.height = pipe.gapStartY + 'vh';
+
+    const bottomPipe = pipeEl.querySelector('.pipe-down');
+    bottomPipe.style.top = (pipe.gapStartY + GAP_SIZE) + 'vh';
+  });
+}
+
+// Bird flap function
+function flap() {
+  if (!isGameRunning) {
+    isGameRunning = true;
+  }
+  velocity = -6;  // bird jumps up
+}
+
+// Game over placeholder
+function gameOver() {
+  alert('Game Over! Click to restart.');
+  isGameRunning = false;
+  position = 35;
+  velocity = 0;
+  pipes = [];
+  pipeElements.forEach(el => el.remove());
+  pipeElements = [];
+  createPipes(3);
+  renderPipes();
+  bird.style.top = position + 'vh';
+}
+
+// Collision detection simplified
+function checkCollision() {
+  const birdX = 20;      // bird fixed horizontal position (vw)
+  const birdY = position; // bird vertical position (vh)
+  const birdSize = 5;     // approx bird height (vh)
+
+  for (let pipe of pipes) {
+    if (pipe.x < birdX + 5 && pipe.x + PIPE_WIDTH > birdX) {
+      // Bird is horizontally overlapping pipe
+
+      // Check if bird is NOT in the gap
+      if (birdY < pipe.gapStartY || birdY + birdSize > pipe.gapStartY + GAP_SIZE) {
+        return true; // collision!
+      }
+    }
+  }
+  return false;
+}
+
+// Background movement
+let backgroundX = 0;
+const BACKGROUND_SPEED = PIPE_SPEED;
+
+function moveBackground() {
+  backgroundX -= BACKGROUND_SPEED;
+  container.style.backgroundPosition = `${backgroundX}px 0`;
+}
+
+// Game loop
+function gameLoop() {
+  if (!isGameRunning) return;
+
+  velocity += gravity;
+  position += velocity;
+  if (position > 70) {
+    position = 70;
+    gameOver();
+  }
+  if (position < 0) {
+    position = 0;
+    velocity = 0;
+  }
+
+  bird.style.top = position + 'vh';
+  bird.style.transform = `rotate(${Math.min(Math.max(velocity * 10, -90), 90)}deg)`;
+
+  moveBackground();
+
+  updatePipes();
+  renderPipes();
+
+  if (checkCollision()) {
+    gameOver();
+  }
+
+  requestAnimationFrame(gameLoop);
+}
+
+// Setup event listeners
+container.addEventListener('click', flap);
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') {
+    flap();
+  }
+});
+
+// Initialize
+createPipes(3);
+bird.style.top = position + 'vh';
+
+</script>
+</body>
+</html>

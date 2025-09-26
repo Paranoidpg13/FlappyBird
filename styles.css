@@ -1,0 +1,60 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box; 
+}
+.container {
+    position: relative;
+}
+.cloud {
+    position: relative;
+    width: 100%;
+    height: 75vh;
+    background-image: url('images/background-day.png');
+    background-size: contain;
+    background-repeat: repeat-x;
+
+}
+.floor {
+    width: 100%;
+    height: 25vh;
+    background-image: url('images/base.png');
+    background-size: contain;
+    background-repeat: repeat-x;
+}
+
+.bird {
+    position: absolute;
+    width: 2vw;
+    top: 35vh;
+    left: 10vw;
+}
+
+.pipe-up {
+    position: absolute;
+    transform: rotate(180deg);
+    width: 4vw;
+}
+
+.pipe-down {
+    position: absolute;
+    bottom: 25vh;
+    width: 4vw;
+}
+
+.score-images {
+    position: absolute;
+    top: 2vh;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0.5vw;
+    height: 6vh;
+    z-index: 10; /* Make sure it's on top */
+}
+
+.score-digit {
+    height: 100%;
+    width: auto;
+}
